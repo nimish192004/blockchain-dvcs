@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DVCS Node Console</title>
+    <link rel="stylesheet" href="/styles.css?v=20260408c" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="repo-bar">
+        <div class="repo-crumbs">network / dvcs</div>
+        <div class="repo-title">
+          <strong>Distributed Version Control System</strong>
+          <span>GitHub-style collaborative prototype with peer governance</span>
+        </div>
+      </div>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Distributed Version Control System</p>
+          <h1>Governed code collaboration without a central server</h1>
+          <p class="hero-copy">
+            Browse repository files, propose new commits, and review pending votes with countdown timers and peer-majority approval.
+          </p>
+        </div>
+        <div class="hero-card">
+          <div id="nodeSummary">Loading node state...</div>
+        </div>
+      </header>
+
+      <nav class="tab-bar">
+        <button class="tab-button is-active" data-tab="workspace">Workspace</button>
+        <button class="tab-button" data-tab="voting">Voting</button>
+      </nav>
+
+      <main>
+        <section class="tab-panel is-active" data-panel="workspace">
+          <div class="dashboard">
+            <section class="panel">
+              <h2>Wallet</h2>
+              <div class="actions">
+                <button id="connectMetaMaskBtn">Connect MetaMask</button>
+              </div>
+              <label>
+                Display Name
+                <input id="displayNameInput" placeholder="Alice Maintainer" />
+              </label>
+              <label>
+                Role
+                <select id="roleSelect">
+                  <option value="developer">developer</option>
+                  <option value="maintainer">maintainer</option>
+                  <option value="admin">admin</option>
+                  <option value="reviewer">reviewer</option>
+                </select>
+              </label>
+              <label>
+                Weight
+                <input id="weightInput" type="number" min="1" value="1" />
+              </label>
+              <button id="registerUserBtn">Register Current Wallet</button>
+              <div id="walletInfo" class="status-box"></div>
+              <div class="wallet-note">
+                MetaMask is required for login, commit proposals, and voting.
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2>Network</h2>
+              <label>
+                Peer URL
+                <input id="peerUrlInput" placeholder="http://127.0.0.1:8001" />
+              </label>
+              <div class="actions">
+                <button id="addPeerBtn">Add Peer</button>
+                <button id="syncPeerBtn">Sync From Peer</button>
+              </div>
+              <div id="peerList" class="status-box"></div>
+            </section>
+
+            <section class="panel">
+              <h2>Create Branch</h2>
+              <label>
+                Branch Name
+                <input id="branchNameInput" placeholder="feature/governance-ui" />
+              </label>
+              <label>
+                Source Branch
+                <input id="fromBranchInput" value="main" />
+              </label>
+              <label>
+                Description
+                <input id="branchDescriptionInput" placeholder="Experimental branch" />
+              </label>
+              <label>
+                Consensus Type
+                <select id="consensusTypeSelect">
+                  <option value="simple">simple</option>
+                  <option value="weighted">weighted</option>
+                  <option value="peer_majority" selected>peer_majority</option>
+                </select>
+              </label>
+              <label>
+                Required Votes
+                <input id="requiredVotesInput" type="number" min="1" value="1" />
+              </label>
+              <label>
+                Weighted Threshold
+                <input id="thresholdInput" type="number" min="1" value="2" />
+              </label>
+              <label>
+                Vote Window Seconds
+                <input id="voteWindowInput" type="number" min="10" value="60" />
+              </label>
+              <label>
+                Eligible Roles
+                <input id="eligibleRolesInput" value="developer,maintainer,admin,reviewer" />
+              </label>
+              <button id="createBranchBtn">Create Branch</button>
+            </section>
+
+            <section class="panel panel-wide">
+              <h2>Propose Commit</h2>
+              <label>
+                Branch
+                <input id="commitBranchInput" value="main" />
+              </label>
+              <label>
+                Message
+                <input id="commitMessageInput" placeholder="Add DVCS governance manifest" />
+              </label>
+              <label>
+                Content
+                <textarea id="commitContentInput" rows="10" placeholder='{"files":{"README.md":"hello","src/app.py":"print(\"hi\")"}}'></textarea>
+              </label>
+              <button id="proposeCommitBtn">Propose Commit</button>
+            </section>
+
+            <section class="panel panel-wide explorer-panel">
+              <div class="panel-header">
+                <h2>Repository Explorer</h2>
+                <div class="actions compact">
+                  <label class="inline-control">
+                    Branch
+                    <select id="explorerBranchSelect"></select>
+                  </label>
+                  <button id="refreshBtn">Refresh State</button>
+                </div>
+              </div>
+              <div class="repo-subnav">
+                <button class="repo-tab is-active" data-repo-view="code">Code</button>
+                <button class="repo-tab" data-repo-view="commits">Commits</button>
+                <button class="repo-tab" data-repo-view="branches">Branches</button>
+                <button class="repo-tab" data-repo-view="governance">Governance</button>
+              </div>
+              <div class="repo-view is-active" data-repo-panel="code">
+                <div class="explorer-grid">
+                  <div id="fileTree" class="file-tree"></div>
+                  <div class="code-viewer">
+                    <div id="fileMeta" class="viewer-meta">Select a file to view its contents.</div>
+                    <pre id="fileContent" class="code-block"></pre>
+                  </div>
+                </div>
+              </div>
+              <div class="repo-view" data-repo-panel="commits">
+                <div id="commitList" class="stack-list"></div>
+              </div>
+              <div class="repo-view" data-repo-panel="branches">
+                <div id="branchList" class="stack-list"></div>
+              </div>
+              <div class="repo-view" data-repo-panel="governance">
+                <div id="governancePanel" class="stack-list"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="voting">
+          <div class="dashboard voting-layout">
+            <section class="panel panel-wide">
+              <div class="panel-header">
+                <h2>Voting Queue</h2>
+                <div id="votingSummary" class="mini-summary"></div>
+              </div>
+              <div id="votingList" class="voting-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js?v=20260408c"></script>
+  </body>
+</html>
